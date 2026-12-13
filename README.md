@@ -1,6 +1,6 @@
 # magpie-joywork-auth
 
-**JoyAgent Work** (京东 JoyAgent 工作台) native provider plugin for [Magpie](https://github.com/sabercomo/magpie).
+**JoyAgent Work** (京东 JoyAgent 工作台) native provider plugin for [Magpie](https://github.com/yetone/magpie).
 
 No external bridge process, no local port, no startup scripts — Magpie loads this plugin directly and reads the latest `agentrs_pt_key` from your local JoyAgentWork SQLite database (with zero third-party dependencies via built-in `node:sqlite` / `bun:sqlite`).
 
