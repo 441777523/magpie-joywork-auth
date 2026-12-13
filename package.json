@@ -1,6 +1,6 @@
 {
   "name": "magpie-joywork-auth",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "JoyAgent Work (京东 JoyAgent 工作台) native provider plugin for magpie: zero-config local SQLite token import, automatic token sync, and manual token sign-in.",
   "type": "module",
   "main": "./index.mjs",

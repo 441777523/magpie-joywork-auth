@@ -3,6 +3,7 @@ import {
   CHAT_TIMEOUT_MS,
   DEFAULT_EXPIRES_MS,
   ICON,
+  NPM,
   PROVIDER,
   PROVIDER_NAME,
   UPSTREAM_BASE,
@@ -63,6 +64,16 @@ export const JoyWorkAuthPlugin = async ({ client } = {}, options = {}) => {
   }
 
   return {
+    config: async (cfg) => {
+      cfg.provider ??= {}
+      cfg.provider[PROVIDER] ??= {
+        name: PROVIDER_NAME,
+        npm: NPM,
+        api: UPSTREAM_BASE,
+        models: buildStaticModels(),
+      }
+    },
+
     auth: {
       provider: PROVIDER,
       name: PROVIDER_NAME,
@@ -74,8 +85,9 @@ export const JoyWorkAuthPlugin = async ({ client } = {}, options = {}) => {
           label: "自动导入本机 JoyAgentWork 登录态（零配置，自动同步）",
           authorize: async () => ({
             url: "",
-            instructions: "自动从本机 JoyAgentWork 客户端 SQLite 数据库读取最新登录凭证（无需外部桥接进程）。",
+            instructions: "正在自动读取本机 JoyAgentWork 客户端 SQLite 登录凭证（不会打开浏览器）。",
             method: "auto",
+            opened: true,
             callback: async () => {
               const local = await readLocalJoyWorkToken(localOverrides)
               if (!local?.token) {
