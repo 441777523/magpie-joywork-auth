@@ -1,5 +1,9 @@
 # magpie-joywork-auth
 
+[![SoftSky 全球 AI 羊毛网](https://img.shields.io/badge/SoftSky%20%E5%85%A8%E7%90%83%E7%BE%8A%E6%AF%9B%E7%BD%91-6172%2B%20%E5%85%8D%E8%B4%B9%20AI%2F%E4%BA%91%E8%B5%84%E6%BA%90-ff6b00?style=flat-square&logo=cloudflare&logoColor=white)](https://wool.softsky.site/?sort=new)
+
+> 🔥 **全球免费 AI & 云资源雷达**：[**SoftSky · 全球 AI & 云全免费资源雷达**](https://wool.softsky.site/?sort=new) —— 实时聚合全球 **6,172+** 条有效免费 AI 大模型 API、免绑卡额度、免费生图生视频、永久免费 VPS/GPU 与域名资源，每 10 分钟自动更新与去重质检！
+
 **JoyAgent Work** (京东 JoyAgent 工作台) native provider plugin for [Magpie](https://github.com/yetone/magpie).
 
 No external bridge process, no local port, no startup scripts — Magpie loads this plugin directly and reads the latest `agentrs_pt_key` from your local JoyAgentWork SQLite database (with zero third-party dependencies via built-in `node:sqlite` / `bun:sqlite`).
