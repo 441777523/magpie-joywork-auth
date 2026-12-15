@@ -3,6 +3,8 @@ import os from "node:os"
 import path from "node:path"
 
 let sqliteBackend = undefined
+const tokenCache = new Map() // dbDir -> { at, value }
+const TOKEN_CACHE_TTL_MS = 10_000
 
 async function getSqliteBackend() {
   if (sqliteBackend !== undefined) return sqliteBackend
@@ -41,6 +43,10 @@ export function resolveJoyWorkDbDir(overrides = {}) {
 export async function readLocalJoyWorkToken(overrides = {}) {
   const dbDir = resolveJoyWorkDbDir(overrides)
   if (!dbDir || !fs.existsSync(dbDir)) return null
+  if (!overrides.force) {
+    const hit = tokenCache.get(dbDir)
+    if (hit && Date.now() - hit.at < TOKEN_CACHE_TTL_MS) return hit.value
+  }
   const backend = await getSqliteBackend()
   if (!backend) return null
 
@@ -64,7 +70,7 @@ export async function readLocalJoyWorkToken(overrides = {}) {
     try {
       db =
         backend.kind === "node"
-          ? new backend.DatabaseSync(fp, { readOnly: true })
+          ? new backend.DatabaseSync(fp, { readOnly: true, timeout: 500 })
           : new backend.Database(fp, { readonly: true })
       let row = null
       for (const sql of [
@@ -80,10 +86,9 @@ export async function readLocalJoyWorkToken(overrides = {}) {
         const parsed = JSON.parse(String(row.val))
         const token = String(parsed?.token || "").trim()
         if (token) {
-          return {
-            token,
-            dbFile: fp,
-          }
+          const result = { token, dbFile: fp }
+          tokenCache.set(dbDir, { at: Date.now(), value: result })
+          return result
         }
       }
     } catch {

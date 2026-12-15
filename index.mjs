@@ -49,11 +49,11 @@ export const JoyWorkAuthPlugin = async ({ client } = {}, options = {}) => {
     } catch {}
   }
 
-  const resolveActiveToken = async (auth) => {
+  const resolveActiveToken = async (auth, force = false) => {
     const isLocal = auth?.refresh === "local" || auth?.metadata?.mode === "local"
     if (isLocal) {
       try {
-        const local = await readLocalJoyWorkToken(localOverrides)
+        const local = await readLocalJoyWorkToken({ ...localOverrides, force })
         if (local?.token) return local.token
       } catch (e) {
         log(`readLocalJoyWorkToken error: ${e?.message ?? e}`, "warn")
@@ -183,18 +183,33 @@ export const JoyWorkAuthPlugin = async ({ client } = {}, options = {}) => {
                 ? `${UPSTREAM_BASE}/chat/completions`
                 : rawUrl
 
-            try {
-              return await fetchImpl(targetUrl, {
+            const doRequest = (tok) =>
+              fetchImpl(targetUrl, {
                 method,
                 headers: {
                   "Content-Type": "application/json",
                   Accept: "application/json, text/event-stream",
-                  ptKey: token,
-                  Authorization: `Bearer ${token}`,
+                  ptKey: tok,
+                  Authorization: `Bearer ${tok}`,
                 },
                 body: method === "GET" || method === "HEAD" ? undefined : bodyText || undefined,
                 signal,
               })
+
+            try {
+              let upstreamRes = await doRequest(token)
+              if (upstreamRes.status === 401 && (freshAuth?.refresh === "local" || freshAuth?.metadata?.mode === "local")) {
+                const refreshed = await resolveActiveToken(freshAuth, true)
+                if (refreshed && refreshed !== token) {
+                  upstreamRes = await doRequest(refreshed)
+                }
+              }
+              if (upstreamRes.status === 401) {
+                const headers = new Headers(upstreamRes.headers)
+                headers.set("X-Magpie-Sign-In", "expired")
+                return new Response(upstreamRes.body, { status: upstreamRes.status, statusText: upstreamRes.statusText, headers })
+              }
+              return upstreamRes
             } finally {
               cleanup()
             }
